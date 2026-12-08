@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stv-remote"
+version = "0.1.0"
+description = "Control Samsung Tizen TVs over the local network (WebSocket API, no cloud)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Yakuzet" }]
+keywords = ["samsung", "tizen", "tv", "remote", "websocket", "wake-on-lan"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Topic :: Home Automation",
+]
+# Only the sync WebSocket/REST client is needed. Discovery and Wake-on-LAN use
+# the standard library, the CLI uses argparse.
+dependencies = ["samsungtvws>=3.0.7,<4"]
+
+[project.optional-dependencies]
+# Async client and the legacy encrypted (2014-2015 J/H series) API of samsungtvws.
+# Not used by this package's code yet; install if you build on top of them.
+full = ["samsungtvws[async,encrypted]>=3.0.7,<4"]
+gui = ["toga==0.6.0"]
+dev = ["pytest>=7", "briefcase>=0.4.7"]
+
+[project.scripts]
+tv = "samsung_tv_controller.cli:main"
+
+[project.gui-scripts]
+stv-remote = "stv_remote.app:run"
+
+[tool.setuptools.packages.find]
+include = ["samsung_tv_controller*", "stv_remote*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# ---------------------------------------------------------------------------
+# sTV-remote app packaging (BeeWare Briefcase): Windows MSI/exe and Android APK
+#   briefcase dev                          run the GUI from source
+#   briefcase package windows -p zip       Windows .exe (zip folder)
+#   briefcase package windows              Windows installer (.msi)
+#   briefcase package android -p debug-apk Android .apk
+# ---------------------------------------------------------------------------
+[tool.briefcase]
+project_name = "sTV-remote"
+bundle = "io.github.stvremote"
+version = "0.1.0"
+license = "MIT"
+license_files = ["LICENSE"]
+author = "Yakuzet"
+
+[tool.briefcase.app.stv_remote]
+formal_name = "sTV-remote"
+description = "Samsung TV remote over the local network"
+long_description = "Control a Samsung Tizen TV over Wi-Fi/LAN: power, volume, channels, navigation, HDMI sources and apps. No cloud account needed."
+sources = ["samsung_tv_controller", "stv_remote"]
+icon = "resources/stv_remote"
+requires = ["samsungtvws>=3.0.7,<4", "toga-core==0.6.0"]
+
+[tool.briefcase.app.stv_remote.windows]
+requires = ["toga-winforms==0.6.0"]
+
+[tool.briefcase.app.stv_remote.android]
+requires = ["toga-android==0.6.0"]
+base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.12.0",
+    "androidx.appcompat:appcompat:1.7.0",
+    "androidx.constraintlayout:constraintlayout:2.2.0",
+    "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0",
+]
+permission."android.permission.INTERNET" = {}
+permission."android.permission.ACCESS_NETWORK_STATE" = {}
+permission."android.permission.ACCESS_WIFI_STATE" = {}
+permission."android.permission.CHANGE_WIFI_MULTICAST_STATE" = {}
