@@ -178,10 +178,10 @@ def test_power_on_uses_wol_when_unreachable(make_tv, monkeypatch) -> None:
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(
         "samsung_tv_controller.wol.send_magic_packet",
-        lambda mac, broadcast: sent.append((mac, broadcast)),
+        lambda mac, broadcast, host: sent.append((mac, broadcast, host)),
     )
     assert make_tv(mac="AA-BB-CC-DD-EE-FF").power_on() is True
-    assert sent == [("aa:bb:cc:dd:ee:ff", "255.255.255.255")]
+    assert sent == [("aa:bb:cc:dd:ee:ff", "255.255.255.255", "192.168.1.50")]
 
 
 def test_power_on_without_mac_fails(make_tv) -> None:

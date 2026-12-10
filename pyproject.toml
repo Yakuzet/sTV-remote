@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stv-remote"
-version = "0.1.0"
+version = "0.2.0"
 description = "Control Samsung Tizen TVs over the local network (WebSocket API, no cloud)."
 readme = "README.md"
 license = "MIT"
@@ -38,6 +38,9 @@ stv-remote = "stv_remote.app:run"
 [tool.setuptools.packages.find]
 include = ["samsung_tv_controller*", "stv_remote*"]
 
+[tool.setuptools.package-data]
+stv_remote = ["resources/icons/*.png", "resources/icons/dark/*.png"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -51,7 +54,7 @@ testpaths = ["tests"]
 [tool.briefcase]
 project_name = "sTV-remote"
 bundle = "io.github.stvremote"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 license_files = ["LICENSE"]
 author = "Yakuzet"
@@ -80,3 +83,40 @@ permission."android.permission.INTERNET" = {}
 permission."android.permission.ACCESS_NETWORK_STATE" = {}
 permission."android.permission.ACCESS_WIFI_STATE" = {}
 permission."android.permission.CHANGE_WIFI_MULTICAST_STATE" = {}
+# Home-screen widgets (1x1 and 2x2). Their Java code and resources live in
+# android/ at the repository root; the Gradle project is build/stv_remote/android/gradle.
+build_gradle_extra_content = """
+android {
+    sourceSets {
+        main {
+            java.srcDirs += [new File(rootProject.projectDir, "../../../../android/java")]
+            res.srcDirs += [new File(rootProject.projectDir, "../../../../android/res")]
+        }
+    }
+}
+"""
+android_manifest_application_extra_content = """
+        <receiver android:name="io.github.stvremote.widget.SmallWidget"
+            android:label="@string/stv_widget_small_label" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/stv_widget_small_info" />
+        </receiver>
+        <receiver android:name="io.github.stvremote.widget.LargeWidget"
+            android:label="@string/stv_widget_large_label" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/stv_widget_large_info" />
+        </receiver>
+        <activity android:name="io.github.stvremote.widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+"""

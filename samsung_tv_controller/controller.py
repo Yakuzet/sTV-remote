@@ -356,7 +356,7 @@ class TVController:
                 "(or `tv pair`, which stores it automatically)."
             )
         try:
-            wol.send_magic_packet(self.mac, self.wol_broadcast)
+            wol.send_magic_packet(self.mac, self.wol_broadcast, host=self.host)
         except OSError as exc:
             raise TVError(f"Could not send the Wake-on-LAN packet: {exc}") from exc
 

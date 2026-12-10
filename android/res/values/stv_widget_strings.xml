@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stv_widget_small_label">sTV-remote 1x1</string>
+    <string name="stv_widget_large_label">sTV-remote 2x2</string>
+    <string name="stv_widget_small_description">Kumandadan seçtiğiniz tek bir tuş</string>
+    <string name="stv_widget_large_description">Kumandadan seçtiğiniz dört tuş</string>
+</resources>

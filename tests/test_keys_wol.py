@@ -64,7 +64,24 @@ def test_magic_packet_layout() -> None:
 def test_send_magic_packet_broadcasts() -> None:
     with mock.patch("socket.socket") as sock_cls:
         sock = sock_cls.return_value.__enter__.return_value
-        wol.send_magic_packet("aa:bb:cc:dd:ee:ff", "192.168.1.255", repeat=2)
+        targets = wol.send_magic_packet("aa:bb:cc:dd:ee:ff", "192.168.1.255", repeat=2)
     sock.setsockopt.assert_called_once()
-    assert sock.sendto.call_count == 2
-    sock.sendto.assert_called_with(wol.magic_packet("aa:bb:cc:dd:ee:ff"), ("192.168.1.255", 9))
+    sock.bind.assert_not_called()
+    assert targets == [("192.168.1.255", 9), ("192.168.1.255", 7)]
+    assert sock.sendto.call_count == 4
+    sock.sendto.assert_called_with(wol.magic_packet("aa:bb:cc:dd:ee:ff"), ("192.168.1.255", 7))
+
+
+def test_send_magic_packet_uses_interface_towards_tv() -> None:
+    with mock.patch.object(wol, "local_ip_for", return_value="192.168.0.102"),          mock.patch("socket.socket") as sock_cls:
+        sock = sock_cls.return_value.__enter__.return_value
+        targets = wol.send_magic_packet("aa:bb:cc:dd:ee:ff", host="192.168.0.169", repeat=1)
+    sock.bind.assert_called_once_with(("192.168.0.102", 0))
+    assert targets == [
+        ("255.255.255.255", 9), ("255.255.255.255", 7),
+        ("192.168.0.255", 9), ("192.168.0.255", 7),
+    ]
+
+
+def test_directed_broadcast() -> None:
+    assert wol.directed_broadcast("192.168.0.102") == "192.168.0.255"

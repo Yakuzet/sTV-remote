@@ -19,30 +19,54 @@ Dokunmatik ekrana uygun, tuşlu bir kumanda penceresi: güç, Wake-on-LAN ile a�
 
 ### Kurulum
 
-- **Windows:** `sTV-remote-0.1.0-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
+- **Windows:** `sTV-remote-0.2.0-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
 - **Android:** APK dosyasını telefona kopyalayın ve açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; dosyayı açtığınız uygulamaya (Dosyalar, Chrome vb.) bu izni verin. Android 9 ve üzeri gerekir.
 
 ### İlk kullanım
 
 1. Telefon/bilgisayar TV ile **aynı Wi-Fi ağında** olsun.
-2. **Bul**'a dokunun. TV bulunursa IP alanı dolar. Bulunamazsa TV'nin IP'sini alana yazıp klavyede Enter'a basın.
-3. **Eşleştir**'e dokunun ve TV ekranındaki izin isteğini 30 saniye içinde onaylayın.
-4. Tuşları kullanın. Durum satırı her komutun sonucunu gösterir.
+2. Ekranın ortasındaki **Bağlan** düğmesine dokunun. Uygulama TV'yi ağda bulur ve eşleştirir; TV ekranındaki izin isteğini 30 saniye içinde onaylayın. İzin bir kez verilir, sonraki açılışlarda tekrar sorulmaz.
+3. TV bulunamazsa sağ üstteki **⚙ Ayarlar**'dan IP adresini yazıp **Eşleştir**'e dokunun.
 
-### Kısayollar (ekle / sil / sırala)
+Ekranın durumu TV'ye göre değişir:
 
-Alttaki **Kısayollar** alanında varsayılan olarak Netflix ve YouTube vardır. **Düzenle**'ye dokununca:
+- **Bağlı değil**: tüm kumanda soluk görünür, ortada **Bağlan** düğmesi vardır.
+- **TV kapalı**: yalnızca güç tuşu kullanılabilir ve kırmızı yanıp söner. Dokununca TV açılır (Wake-on-LAN). Bunun için TV'de *Ayarlar → Genel → Ağ → Uzman Ayarları → Mobil ile Aç* açık olmalı. Kablosuz bağlı TV'ler uzun süre kapalı kaldıktan sonra uyanmayabilir.
+- **Bağlı**: tüm tuşlar çalışır.
 
-- **✕** kısayolu siler, **↑** bir öne alır.
-- **Yeni kısayol**: ad yazın, türü seçin, sonra **+ Ekle**.
-  - *Uygulama*: listeden seçin veya **TV'den uygulamaları getir** ile TV'deki yüklü uygulamaları listeleyin. Listede yoksa uygulama ID'sini elle yazın.
-  - *Giriş (HDMI/TV)*: Xbox, Nintendo gibi cihazlar için. Örneğin ad "Xbox", giriş "HDMI 2".
-  - *Kumanda tuşu*: Rehber, kanal listesi, renkli tuşlar vb.
-- **Varsayılanlara dön** listeyi Netflix + YouTube'a sıfırlar.
+Ayarlar her durumda açılabilir.
 
-TV'nin ana ekranındaki sıralamayı ve girişlere verilen adları Samsung'un yerel API'si dışarıya vermez. Bu yüzden her cihazın hangi HDMI'ye bağlı olduğunu bir kez seçmeniz gerekir; TV'de *Kaynak* menüsünde görebilirsiniz.
+### Tuşları düzenleme
 
-Aynı kısayollar komut satırından da yönetilebilir:
+**⚙ Ayarlar → Tuşlar** listesinde:
+
+- **↑ ↓** tuşun yerini değiştirir, **✕** siler, **✎** düzenler.
+- Düzenlerken seçebilecekleriniz:
+  - **Tür** ve **İşlev**: kumanda tuşu (HDMI, ses, rehber, renkli tuşlar, rakamlar…), uygulama (Netflix, YouTube… veya **TV'den uygulamaları getir**), güç ya da yön tuşları.
+  - **Simge**: modern kumanda simgeleri, ayrıca Netflix ve YouTube logoları.
+  - **Görünüm**: *Sadece simge* (küçük), *Simge + yazı* (geniş) veya *Sadece yazı*.
+  - **Şekil**: yuvarlak, yuvarlatılmış kare veya kare.
+  - **Boyut** (küçük/orta/büyük) ve **Renk**.
+- **+ Tuş ekle** yeni tuş ekler. **+ Satır sonu** sonraki tuşları alt satıra iter. **Varsayılan düzene dön** her şeyi sıfırlar.
+
+Tuşlar sığdıkları kadar yan yana dizilir ve ekrana sığacak şekilde ölçeklenir. Düzen `remote_layout.json` dosyasında saklanır.
+
+**HDMI tuşu** bir sonraki HDMI girişine geçer. 2019 ve sonrası birçok Samsung TV, belirli bir girişe doğrudan geçme komutlarını (`KEY_HDMI1` vb.) yok sayar. Bu yüzden varsayılan düzende yalnızca HDMI tuşu vardır.
+
+Simgeler Google'ın [Material Symbols](https://fonts.google.com/icons) setinden alınmıştır (Apache-2.0). Yeniden üretmek için `tools/make_icons.py` dosyasına bakın.
+
+### Android ana ekran widget'ı
+
+Ana ekranda boş bir yere uzun basın → **Widget'lar** → **sTV-remote**:
+
+- **1x1**: tek tuş (ör. yalnızca Netflix ya da güç).
+- **2x2**: dört tuş.
+
+Widget eklenirken kumandadaki tuşlardan hangilerinin görüneceğini seçersiniz. Her widget kendi seçimini saklar, bu yüzden farklı tuşlu birden fazla 1x1 widget ekleyebilirsiniz. Seçimi değiştirmek için widget'a uzun basıp **Yeniden yapılandır**'ı seçin (Android 12+). Widget, uygulamanın eşleşmesini ve ayarlarını kullanır: önce uygulamada bir kez **Bağlan**'a dokunun.
+
+Widget'ın Java kodu `android/` klasöründedir. Briefcase bunu `pyproject.toml` üzerinden Android projesine ekler.
+
+Komut satırındaki kısayollar ayrı bir listedir (uygulama ilk açılışta bunları tuş olarak ekler):
 
 ```bash
 tv shortcut list
