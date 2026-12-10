@@ -8,9 +8,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
@@ -19,6 +24,13 @@ import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.github.stvremote.stv_remote.R;
 
@@ -32,6 +44,14 @@ public abstract class RemoteWidget extends AppWidgetProvider {
     static final String ACTION_PRESS = "io.github.stvremote.widget.PRESS";
     static final String EXTRA_SLOT = "slot";
     private static final String PREFS = "stv_widgets";
+
+    /** Power taps closer together than this count as one series. */
+    static final long TAP_GAP_MS = 500;
+    /** Default for how many power taps in a row open the full app (0 = never). */
+    static final int DEFAULT_TAPS_TO_OPEN = 3;
+
+    /** Per power cell: {taps in the current series, time of last tap, series counter}. */
+    private static final Map<String, long[]> TAPS = new HashMap<>();
 
     private static final int[] CELLS = {R.id.stv_cell0, R.id.stv_cell1, R.id.stv_cell2, R.id.stv_cell3};
 
@@ -55,6 +75,14 @@ public abstract class RemoteWidget extends AppWidgetProvider {
 
     static void saveButtons(Context context, int widgetId, JSONArray buttons) {
         prefs(context).edit().putString("w" + widgetId, buttons.toString()).apply();
+    }
+
+    static int tapsToOpen(Context context, int widgetId) {
+        return prefs(context).getInt("t" + widgetId, DEFAULT_TAPS_TO_OPEN);
+    }
+
+    static void saveTapsToOpen(Context context, int widgetId, int taps) {
+        prefs(context).edit().putInt("t" + widgetId, taps).apply();
     }
 
     static int slotsFor(Context context, int widgetId) {
@@ -128,7 +156,7 @@ public abstract class RemoteWidget extends AppWidgetProvider {
     @Override
     public void onDeleted(Context context, int[] widgetIds) {
         SharedPreferences.Editor editor = prefs(context).edit();
-        for (int id : widgetIds) editor.remove("w" + id);
+        for (int id : widgetIds) editor.remove("w" + id).remove("t" + id);
         editor.apply();
     }
 
@@ -142,10 +170,45 @@ public abstract class RemoteWidget extends AppWidgetProvider {
         int slot = intent.getIntExtra(EXTRA_SLOT, -1);
         JSONArray buttons = buttons(context, widgetId);
         if (slot < 0 || slot >= buttons.length()) return;
-        final String button = buttons.optJSONObject(slot).toString();
+        JSONObject entry = buttons.optJSONObject(slot);
+        tick(context);
+        final String button = entry.toString();
         final Context app = context.getApplicationContext();
+
+        // Power waits briefly: fewer taps than the chosen count send power once,
+        // that many taps open the app instead.
+        final String key = widgetId + "/" + slot;
+        final int tapsToOpen = tapsToOpen(context, widgetId);
+        final long series;
+        if ("power".equals(entry.optString("kind")) && tapsToOpen > 1) {
+            synchronized (TAPS) {
+                long now = SystemClock.uptimeMillis();
+                long[] t = TAPS.get(key);
+                if (t == null) TAPS.put(key, t = new long[3]);
+                t[0] = now - t[1] > TAP_GAP_MS ? 1 : t[0] + 1;
+                t[1] = now;
+                series = ++t[2];
+                if (t[0] >= tapsToOpen) {
+                    t[0] = 0;
+                    openApp(app);
+                    return;
+                }
+            }
+        } else {
+            series = -1;
+        }
+
         final PendingResult pending = goAsync();
         new Thread(() -> {
+            if (series >= 0) {
+                SystemClock.sleep(TAP_GAP_MS);
+                synchronized (TAPS) {
+                    if (TAPS.get(key)[2] != series) {  // a later tap took over
+                        pending.finish();
+                        return;
+                    }
+                }
+            }
             String message;
             try {
                 message = PythonBridge.press(app, button);
@@ -160,6 +223,50 @@ public abstract class RemoteWidget extends AppWidgetProvider {
             }
             pending.finish();
         }, "stv-widget-press").start();
+    }
+
+    /** Very short vibration, unless turned off in the app (ui_prefs.json). */
+    static void tick(Context context) {
+        try {
+            File prefsFile = new File(PythonBridge.configDir(context), "ui_prefs.json");
+            if (prefsFile.exists()) {
+                StringBuilder text = new StringBuilder();
+                try (BufferedReader in = new BufferedReader(new FileReader(prefsFile))) {
+                    String line;
+                    while ((line = in.readLine()) != null) text.append(line);
+                }
+                if (!new JSONObject(text.toString()).optBoolean("haptics", true)) return;
+            }
+            Vibrator vibrator;
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibratorManager manager =
+                        (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                vibrator = manager == null ? null : manager.getDefaultVibrator();
+            } else {
+                vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= 26) {
+                int amplitude = vibrator.hasAmplitudeControl() ? 80 : VibrationEffect.DEFAULT_AMPLITUDE;
+                vibrator.vibrate(VibrationEffect.createOneShot(12, amplitude));
+            } else {
+                vibrator.vibrate(12);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "No vibration", e);
+        }
+    }
+
+    static void openApp(Context context) {
+        Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        if (launch == null) return;
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        try {
+            context.startActivity(launch);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Could not open the app", e);
+            Toast.makeText(context, "Uygulama açılamadı", Toast.LENGTH_SHORT).show();
+        }
     }
 
     static int[] allIds(Context context, Class<?> cls) {

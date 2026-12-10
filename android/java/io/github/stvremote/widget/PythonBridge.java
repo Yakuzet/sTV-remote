@@ -20,7 +20,7 @@ final class PythonBridge {
     }
 
     /** Same folder as Toga's paths.config, where the app keeps config.json and the token. */
-    private static String configDir(Context context) {
+    static String configDir(Context context) {
         return new File(context.getFilesDir(), "config").getAbsolutePath();
     }
 

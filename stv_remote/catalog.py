@@ -118,3 +118,9 @@ COLOR_LABELS = {
     "dark": "Siyah",
     "light": "Açık gri",
 }
+
+# Extra colour swatches offered next to the named colours (any #RRGGBB also works).
+PALETTE = [
+    "#e53935", "#fb8c00", "#fdd835", "#7cb342", "#00897b", "#00acc1",
+    "#3949ab", "#5e35b1", "#d81b60", "#6d4c41", "#546e7a", "#ffffff",
+]

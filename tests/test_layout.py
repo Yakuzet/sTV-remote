@@ -121,3 +121,57 @@ def test_next_state() -> None:
     assert next_state(host="tv", paired=True, info=standby, mac=None) == OFF
     assert next_state(host="tv", paired=True, info=None, mac="aa") == OFF
     assert next_state(host="tv", paired=True, info=None, mac=None) == UNREACHABLE
+
+
+def test_free_size_and_custom_colour() -> None:
+    b = lay.RemoteButton(lay.KIND_KEY, "KEY_MUTE", size="90", color="#FF8800").validate()
+    assert lay.size_units(b.size) == 90
+    assert lay.color_hex(b.color) == "#ff8800"
+    assert lay.button_size(b) == (90, 90)
+    with pytest.raises(ValueError):
+        lay.RemoteButton(lay.KIND_KEY, "KEY_MUTE", size=str(lay.SIZE_MAX + 1)).validate()
+    with pytest.raises(ValueError):
+        lay.RemoteButton(lay.KIND_KEY, "KEY_MUTE", color="orange").validate()
+
+
+def test_text_contrast() -> None:
+    assert lay.wants_dark_text(lay.key("KEY_A", "a", color="#ffffff"))
+    assert lay.wants_dark_text(lay.key("KEY_A", "a", color="yellow"))
+    assert not lay.wants_dark_text(lay.key("KEY_A", "a", color="red"))
+    assert not lay.wants_dark_text(lay.key("KEY_A", "a"))
+
+
+def test_dpad_size_scales() -> None:
+    big = lay.RemoteButton(lay.KIND_DPAD, size="93")
+    assert lay.button_size(big)[0] == pytest.approx(lay.DPAD_SIZE * 1.5)
+    assert lay.button_size(lay.RemoteButton(lay.KIND_DPAD))[0] == lay.DPAD_SIZE
+
+
+def test_move_to_and_row_breaks() -> None:
+    items = [lay.key(f"KEY_{c}", c) for c in "abcd"]
+    assert [b.label for b in lay.move_to(items, 0, 2)] == ["b", "c", "a", "d"]
+    assert [b.label for b in lay.move_to(items, 3, 0)] == ["d", "a", "b", "c"]
+    assert lay.move_to(items, 9, 0) == items
+
+    split = lay.toggle_break_after(items, 1)
+    assert split[2] == lay.BREAK and lay.break_after(split, 1)
+    assert lay.toggle_break_after(split, 1) == items
+
+
+def test_prefs_round_trip_and_defaults(tmp_path: Path) -> None:
+    from stv_remote import prefs
+
+    path = tmp_path / prefs.PREFS_FILE
+    assert prefs.load(path).haptics is True  # missing file
+    prefs.save(path, prefs.Prefs(haptics=False))
+    assert prefs.load(path).haptics is False
+    path.write_text("not json", encoding="utf-8")
+    assert prefs.load(path) == prefs.Prefs()
+
+
+def test_haptics_is_silent_off_android() -> None:
+    from stv_remote.haptics import Haptics
+
+    h = Haptics()
+    h.tick()  # no Chaquopy here: must simply do nothing
+    h.tick()

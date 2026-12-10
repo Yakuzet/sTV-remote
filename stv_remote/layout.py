@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import Any
@@ -30,7 +31,8 @@ SHAPE_ROUNDED = "rounded"
 SHAPE_SQUARE = "square"
 SHAPES = (SHAPE_CIRCLE, SHAPE_ROUNDED, SHAPE_SQUARE)
 
-SIZES = {"s": 48.0, "m": 62.0, "l": 80.0}  # button height in layout units
+SIZES = {"s": 48.0, "m": 62.0, "l": 80.0}  # named button heights in layout units
+SIZE_MIN, SIZE_MAX = 36, 120  # free sizes: any whole number in this range
 
 # Background colours; "" = the theme's normal button colour.
 COLORS = {
@@ -43,6 +45,7 @@ COLORS = {
     "dark": "#000000",
     "light": "#e8eaed",
 }
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")  # any other colour, e.g. "#ff8800"
 
 ROW_WIDTH = 360.0  # rows wrap past this many layout units
 GAP = 14.0
@@ -71,10 +74,12 @@ class RemoteButton:
             raise ValueError(f"Unknown style {self.style!r}")
         if self.shape not in SHAPES:
             raise ValueError(f"Unknown shape {self.shape!r}")
-        if self.size not in SIZES:
-            raise ValueError(f"Unknown size {self.size!r}")
-        if self.color not in COLORS:
-            raise ValueError(f"Unknown colour {self.color!r}")
+        if self.size not in SIZES and not (
+            self.size.isdigit() and SIZE_MIN <= int(self.size) <= SIZE_MAX
+        ):
+            raise ValueError(f"Boyut {SIZE_MIN}-{SIZE_MAX} arasında olmalı ({self.size!r}).")
+        if self.color not in COLORS and not HEX_COLOR.match(self.color):
+            raise ValueError(f"Renk #RRGGBB biçiminde olmalı ({self.color!r}).")
         if len(self.label) > MAX_LABEL:
             raise ValueError(f"Ad en fazla {MAX_LABEL} karakter olabilir.")
         if self.style == STYLE_TEXT and not self.label.strip() and self.kind not in (
@@ -101,6 +106,33 @@ class RemoteButton:
         if self.kind == KIND_BREAK:
             return "── satır sonu ──"
         return self.label or self.value or self.kind
+
+
+def size_units(size: str) -> float:
+    """Button height in layout units for a named ("m") or free ("70") size."""
+    if size in SIZES:
+        return SIZES[size]
+    try:
+        return float(min(SIZE_MAX, max(SIZE_MIN, int(size))))
+    except ValueError:
+        return SIZES["m"]
+
+
+def color_hex(color: str) -> str | None:
+    """Background colour as #rrggbb, None for the theme's default."""
+    if color in COLORS:
+        return COLORS[color]
+    return color.lower() if HEX_COLOR.match(color) else None
+
+
+def is_light(hex_color: str) -> bool:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150
+
+
+def wants_dark_text(b: RemoteButton) -> bool:
+    bg = color_hex(b.color)
+    return bg is not None and is_light(bg)
 
 
 def key(value: str, label: str, icon: str = "", **kw: str) -> RemoteButton:
@@ -179,6 +211,30 @@ def save_layout(path: Path, buttons: list[RemoteButton]) -> None:
     tmp.replace(path)
 
 
+def move_to(buttons: list[RemoteButton], src: int, dst: int) -> list[RemoteButton]:
+    """Move one button so it ends up at index ``dst`` of the new list."""
+    if not 0 <= src < len(buttons):
+        return list(buttons)
+    items = list(buttons)
+    item = items.pop(src)
+    items.insert(max(0, min(dst, len(items))), item)
+    return items
+
+
+def break_after(buttons: list[RemoteButton], index: int) -> bool:
+    return index + 1 < len(buttons) and buttons[index + 1].kind == KIND_BREAK
+
+
+def toggle_break_after(buttons: list[RemoteButton], index: int) -> list[RemoteButton]:
+    """Start (or stop starting) a new row after this button."""
+    items = list(buttons)
+    if break_after(items, index):
+        del items[index + 1]
+    elif 0 <= index < len(items):
+        items.insert(index + 1, BREAK)
+    return items
+
+
 def move(buttons: list[RemoteButton], index: int, offset: int) -> list[RemoteButton]:
     new = index + offset
     if not 0 <= index < len(buttons) or not 0 <= new < len(buttons):
@@ -216,8 +272,9 @@ class Placed:
 
 def button_size(b: RemoteButton) -> tuple[float, float]:
     if b.kind == KIND_DPAD:
-        return DPAD_SIZE, DPAD_SIZE
-    h = SIZES[b.size]
+        side = DPAD_SIZE * size_units(b.size) / SIZES["m"]
+        return side, side
+    h = size_units(b.size)
     return (h * WIDE_RATIO if b.style == STYLE_WIDE else h), h
 
 

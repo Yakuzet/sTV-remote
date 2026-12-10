@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,6 +30,10 @@ public class WidgetConfigActivity extends Activity {
     private final List<JSONObject> choices = new ArrayList<>();
     private ListView list;
     private TextView title;
+    private Spinner taps;
+
+    /** Spinner position -> power taps that open the app (0 = off). */
+    private static final int[] TAP_CHOICES = {0, 2, 3, 4, 5};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +79,22 @@ public class WidgetConfigActivity extends Activity {
         list.setChoiceMode(slots == 1 ? ListView.CHOICE_MODE_SINGLE : ListView.CHOICE_MODE_MULTIPLE);
         list.setOnItemClickListener((parent, view, position, id) -> enforceLimit(position));
         root.addView(list, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(360)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(300)));
+
+        TextView tapsLabel = new TextView(this);
+        tapsLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        tapsLabel.setPadding(0, dp(10), 0, 0);
+        tapsLabel.setText("Güç tuşuna art arda kaç dokunuş uygulamayı açsın?");
+        root.addView(tapsLabel);
+
+        taps = new Spinner(this);
+        taps.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[] {"Kapalı (güç tuşu beklemeden çalışır)", "2 kez", "3 kez", "4 kez", "5 kez"}));
+        int current = RemoteWidget.tapsToOpen(this, widgetId);
+        for (int i = 0; i < TAP_CHOICES.length; i++) {
+            if (TAP_CHOICES[i] == current) taps.setSelection(i);
+        }
+        root.addView(taps);
 
         Button ok = new Button(this);
         ok.setText("Widget'ı ekle");
@@ -154,6 +174,7 @@ public class WidgetConfigActivity extends Activity {
             if (buttons.length() < slots) buttons.put(choices.get(i));
         }
         RemoteWidget.saveButtons(this, widgetId, buttons);
+        RemoteWidget.saveTapsToOpen(this, widgetId, TAP_CHOICES[taps.getSelectedItemPosition()]);
         RemoteWidget.refresh(this, widgetId);
         Intent result = new Intent();
         result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);

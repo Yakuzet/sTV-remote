@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stv-remote"
-version = "0.2.1"
+version = "0.2.2"
 description = "Control Samsung Tizen TVs over the local network (WebSocket API, no cloud)."
 readme = "README.md"
 license = "MIT"
@@ -54,7 +54,7 @@ testpaths = ["tests"]
 [tool.briefcase]
 project_name = "sTV-remote"
 bundle = "io.github.stvremote"
-version = "0.2.1"
+version = "0.2.2"
 license = "MIT"
 license_files = ["LICENSE"]
 author = "Yakuzet"
@@ -83,6 +83,7 @@ permission."android.permission.INTERNET" = {}
 permission."android.permission.ACCESS_NETWORK_STATE" = {}
 permission."android.permission.ACCESS_WIFI_STATE" = {}
 permission."android.permission.CHANGE_WIFI_MULTICAST_STATE" = {}
+permission."android.permission.VIBRATE" = {}
 # Home-screen widgets (1x1 and 2x2). Their Java code and resources live in
 # android/ at the repository root; the Gradle project is build/stv_remote/android/gradle.
 build_gradle_extra_content = """

@@ -29,8 +29,8 @@ def widget_entry(b: lay.RemoteButton) -> dict[str, Any]:
     """Everything the Java side needs to draw and run one button."""
     data: dict[str, Any] = b.to_dict()
     data["title"] = b.title
-    data["bg"] = lay.COLORS.get(b.color) or DEFAULT_BG
-    data["dark"] = b.color in ("light", "yellow")
+    data["bg"] = lay.color_hex(b.color) or DEFAULT_BG
+    data["dark"] = lay.wants_dark_text(b)
     return data
 
 

@@ -19,14 +19,14 @@ Dokunmatik ekrana uygun, tuşlu bir kumanda penceresi: güç, Wake-on-LAN ile a�
 
 ### Kurulum
 
-- **Windows:** `sTV-remote-0.2.1-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
+- **Windows:** `sTV-remote-0.2.2-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
 - **Android:** APK dosyasını telefona kopyalayın ve açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; dosyayı açtığınız uygulamaya (Dosyalar, Chrome vb.) bu izni verin. Android 9 ve üzeri gerekir.
 
 ### İlk kullanım
 
 1. Telefon/bilgisayar TV ile **aynı Wi-Fi ağında** olsun.
 2. Ekranın ortasındaki **Bağlan** düğmesine dokunun. Uygulama TV'yi ağda bulur ve eşleştirir; TV ekranındaki izin isteğini 30 saniye içinde onaylayın. İzin bir kez verilir, sonraki açılışlarda tekrar sorulmaz.
-3. TV bulunamazsa sağ üstteki **⚙ Ayarlar**'dan IP adresini yazıp **Eşleştir**'e dokunun.
+3. TV bulunamazsa sağ üstteki **⚙ Ayarlar**'dan **Ağda bul**'a dokunun ya da IP adresini yazıp **Eşleştir**'e dokunun.
 
 Ekranın durumu TV'ye göre değişir:
 
@@ -38,16 +38,20 @@ Ayarlar her durumda açılabilir.
 
 ### Tuşları düzenleme
 
-**⚙ Ayarlar → Tuşlar** listesinde:
+**⚙ Ayarlar** ekranında kumandanın küçük bir önizlemesi vardır. **Düzenle**'ye dokununca **Kumanda düzeni** açılır:
 
-- **↑ ↓** tuşun yerini değiştirir, **✕** siler, **✎** düzenler.
-- Düzenlerken seçebilecekleriniz:
-  - **Tür** ve **İşlev**: kumanda tuşu (HDMI, ses, rehber, renkli tuşlar, rakamlar…), uygulama (Netflix, YouTube… veya **TV'den uygulamaları getir**), güç ya da yön tuşları.
-  - **Simge**: modern kumanda simgeleri, ayrıca Netflix ve YouTube logoları.
-  - **Görünüm**: *Sadece simge* (küçük), *Simge + yazı* (geniş) veya *Sadece yazı*.
-  - **Şekil**: yuvarlak, yuvarlatılmış kare veya kare.
-  - **Boyut** (küçük/orta/büyük) ve **Renk**.
-- **+ Tuş ekle** yeni tuş ekler. **+ Satır sonu** sonraki tuşları alt satıra iter. **Varsayılan düzene dön** her şeyi sıfırlar.
+- Kumanda gerçekte nasıl görünüyorsa öyle çizilir. Bir tuşa **dokunarak seçin**, **sürükleyerek** istediğiniz yere taşıyın.
+- Seçili tuş için alttaki düğmeler: **Önce / Sonra** (bir adım kaydırır), **Alt satır** (bu tuştan sonra yeni satıra geçer), **Düzenle**, **Kopyala**, **Sil**.
+- **+ Ekle** seçili tuşun hemen arkasına yeni bir tuş ekler.
+
+**Tuşu düzenle** ekranında üstte tuşun canlı önizlemesi vardır; her değişiklik anında görünür:
+
+- **Ne yapsın?**: *Tuş*, *Uygulama*, *Güç* veya *Yön + OK*. Tuş ya da uygulama, aranabilir bir listeden seçilir. Listede olmayan bir Samsung tuş kodu (`KEY_SLEEP` gibi) ya da uygulama ID'si de elle yazılabilir. Uygulamalar için **TV'deki uygulamaları getir** de kullanılabilir.
+- **Görünüm**: ad; *Simge*, *Simge + ad* (geniş) ya da *Sadece ad*; simge tablosundan bir simge (Netflix ve YouTube logoları dahil); yuvarlak, yumuşak kare ya da kare şekil.
+- **Boyut**: kaydırıcıyla serbestçe (36–120). Yön tuşlarının boyutu da değiştirilebilir.
+- **Renk**: hazır renklerden biri ya da `#FF8800` gibi herhangi bir renk. Açık renklerde yazı ve simge otomatik olarak koyu çizilir.
+
+**Varsayılana dön** düzeni sıfırlar.
 
 Tuşlar sığdıkları kadar yan yana dizilir ve ekrana sığacak şekilde ölçeklenir. Düzen `remote_layout.json` dosyasında saklanır.
 
@@ -63,6 +67,8 @@ Ana ekranda boş bir yere uzun basın → **Widget'lar** → **sTV-remote**:
 - **2x2**: dört tuş.
 
 Widget eklenirken kumandadaki tuşlardan hangilerinin görüneceğini seçersiniz. Her widget kendi seçimini saklar, bu yüzden farklı tuşlu birden fazla 1x1 widget ekleyebilirsiniz. Seçimi değiştirmek için widget'a uzun basıp **Yeniden yapılandır**'ı seçin (Android 12+). Widget, uygulamanın eşleşmesini ve ayarlarını kullanır: önce uygulamada bir kez **Bağlan**'a dokunun.
+
+Widget'taki **güç** tuşuna art arda hızlıca dokunarak tam uygulamayı açabilirsiniz. Kaç dokunuş gerektiğini widget'ı eklerken (ya da **Yeniden yapılandır**'da) seçersiniz: 2, 3 (varsayılan), 4, 5 veya **Kapalı**. Bu özellik açıkken güç tuşu, yeni bir dokunuş gelir mi diye yarım saniye bekler; daha az dokunuş TV'yi bir kez açar ya da kapatır. **Kapalı** seçilirse güç tuşu beklemeden çalışır.
 
 Widget'ın Java kodu `android/` klasöründedir. Briefcase bunu `pyproject.toml` üzerinden Android projesine ekler.
 
