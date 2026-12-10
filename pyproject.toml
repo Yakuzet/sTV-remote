@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stv-remote"
-version = "0.2.0"
+version = "0.2.1"
 description = "Control Samsung Tizen TVs over the local network (WebSocket API, no cloud)."
 readme = "README.md"
 license = "MIT"
@@ -54,7 +54,7 @@ testpaths = ["tests"]
 [tool.briefcase]
 project_name = "sTV-remote"
 bundle = "io.github.stvremote"
-version = "0.2.0"
+version = "0.2.1"
 license = "MIT"
 license_files = ["LICENSE"]
 author = "Yakuzet"

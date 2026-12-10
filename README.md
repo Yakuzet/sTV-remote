@@ -19,7 +19,7 @@ Dokunmatik ekrana uygun, tuşlu bir kumanda penceresi: güç, Wake-on-LAN ile a�
 
 ### Kurulum
 
-- **Windows:** `sTV-remote-0.2.0-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
+- **Windows:** `sTV-remote-0.2.1-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
 - **Android:** APK dosyasını telefona kopyalayın ve açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; dosyayı açtığınız uygulamaya (Dosyalar, Chrome vb.) bu izni verin. Android 9 ve üzeri gerekir.
 
 ### İlk kullanım

@@ -92,6 +92,25 @@ def _android_multicast_lock() -> Any | None:
         return None
 
 
+def _android_chrome(color: str) -> None:
+    """Hide Toga's Android title bar and paint the system bars in the app colour."""
+    try:
+        from java import jclass  # type: ignore[import-not-found]  # Chaquopy only
+    except ImportError:
+        return
+    try:
+        activity = jclass("org.beeware.android.MainActivity").singletonThis
+        bar = activity.getSupportActionBar()
+        if bar is not None:
+            bar.hide()
+        window = activity.getWindow()
+        native = jclass("android.graphics.Color").parseColor(color)
+        window.setStatusBarColor(native)
+        window.setNavigationBarColor(native)
+    except Exception as exc:  # cosmetic only
+        logging.getLogger(__name__).debug("No Android chrome change: %s", exc)
+
+
 def next_state(
     *, host: str | None, paired: bool, info: Any | None, mac: str | None
 ) -> str:
@@ -153,6 +172,8 @@ class STVRemote(toga.App):
         self.main_window = toga.MainWindow(title=APP_NAME, size=(420, 780))
         self.main_window.content = self.remote_view
         self.main_window.show()
+        if toga.platform.current_platform == "android":
+            _android_chrome(BG)
         self.on_exit = self._on_exit
         self.draw()
 
