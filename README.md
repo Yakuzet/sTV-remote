@@ -1,121 +1,123 @@
 # sTV-remote
 
-Samsung Tizen TV'leri **yerel ağ (LAN) üzerinden** kontrol eden kumanda uygulaması (Windows ve Android), komut satırı aracı (`tv`) ve Python kütüphanesi (`samsung_tv_controller`).
-TV'nin yerel WebSocket/REST API'sini (port 8001/8002) [`samsungtvws`](https://github.com/xchwarze/samsung-tv-ws-api) ile kullanır. SmartThings veya başka bir bulut servisine ihtiyaç duymaz.
+A remote control app (Windows and Android), a command-line tool (`tv`) and a Python library (`samsung_tv_controller`) for controlling Samsung Tizen TVs **over the local network (LAN)**.
+It talks to the TV's local WebSocket/REST API (ports 8001/8002) through [`samsungtvws`](https://github.com/xchwarze/samsung-tv-ws-api). No SmartThings or any other cloud service is needed.
 
-- `tv discover`: ağdaki TV'leri SSDP/UPnP ile bulur. Bulamazsa IP'yi elle girebilirsiniz.
-- `tv pair`: TV ekranındaki izin isteğiyle eşleşir ve token'ı `~/.config/samsung-tv-controller/token.json` dosyasına kaydeder (dosya izni `600`).
-- Kumanda: güç, ses, kanal, yön tuşları, Enter/Back/Home/Menu, kaynak (HDMI), uygulama açma, tarayıcı.
-- `tv info` / `tv status`: model, MAC adresi, güç durumu.
-- Wake-on-LAN: standby'daki TV'yi magic packet ile açar.
-- Tek bağımlılık `samsungtvws`. Keşif ve WoL standart kütüphaneyle, CLI `argparse` ile yazıldı.
-- `TVController` sınıfı başka projelere import edilebilir. CLI bunun üstünde ince bir katmandır.
+<sub>⚠️ The app's interface is currently in Turkish only. English is coming soon.</sub>
 
-## sTV-remote uygulaması (Windows / Android)
+- `tv discover`: finds TVs on the network via SSDP/UPnP. If none are found, you can enter the IP manually.
+- `tv pair`: pairs through the permission prompt on the TV screen and saves the token to `~/.config/samsung-tv-controller/token.json` (file mode `600`).
+- Remote: power, volume, channel, arrow keys, Enter/Back/Home/Menu, source (HDMI), launching apps, browser.
+- `tv info` / `tv status`: model, MAC address, power state.
+- Wake-on-LAN: turns on a TV in standby with a magic packet.
+- The only dependency is `samsungtvws`. Discovery and WoL use the standard library; the CLI uses `argparse`.
+- The `TVController` class can be imported into other projects. The CLI is a thin layer on top of it.
 
-Dokunmatik ekrana uygun, tuşlu bir kumanda penceresi: güç, Wake-on-LAN ile açma, ses, kanal, yön tuşları, Geri/Ana ekran/Menü, kaynak (HDMI 1–3, TV), Netflix/YouTube/Prime/Disney+/Spotify ve TV bilgisi.
+## sTV-remote app (Windows / Android)
 
-![sTV-remote simgesi](resources/stv_remote-square-192.png)
+A touch-friendly remote window with buttons: power, turn on via Wake-on-LAN, volume, channel, arrow keys, Back/Home/Menu, source (HDMI 1–3, TV), Netflix/YouTube/Prime/Disney+/Spotify and TV info.
 
-### Kurulum
+![sTV-remote icon](resources/stv_remote-square-192.png)
 
-- **Windows:** `sTV-remote-0.2.2-windows.zip` dosyasını bir klasöre açın ve `sTV-remote\sTV-remote.exe` dosyasını çalıştırın. Python kurulu olması gerekmez. Exe imzasız olduğu için ilk açılışta Windows SmartScreen uyarı verebilir: *Ek bilgi → Yine de çalıştır*.
-- **Android:** APK dosyasını telefona kopyalayın ve açın. Android "bilinmeyen kaynaklardan yükleme" izni ister; dosyayı açtığınız uygulamaya (Dosyalar, Chrome vb.) bu izni verin. Android 9 ve üzeri gerekir.
+### Installation
 
-### İlk kullanım
+- **Windows:** Extract `sTV-remote-<version>-windows.zip` into a folder and run `sTV-remote\sTV-remote.exe`. Python does not need to be installed. The exe is unsigned, so Windows SmartScreen may warn on first launch: *More info → Run anyway*.
+- **Android:** Copy the APK to the phone and open it. Android asks for permission to install from unknown sources; grant it to the app you opened the file with (Files, Chrome, etc.). Android 9 or later is required.
 
-1. Telefon/bilgisayar TV ile **aynı Wi-Fi ağında** olsun.
-2. Ekranın ortasındaki **Bağlan** düğmesine dokunun. Uygulama TV'yi ağda bulur ve eşleştirir; TV ekranındaki izin isteğini 30 saniye içinde onaylayın. İzin bir kez verilir, sonraki açılışlarda tekrar sorulmaz.
-3. TV bulunamazsa sağ üstteki **⚙ Ayarlar**'dan **Ağda bul**'a dokunun ya da IP adresini yazıp **Eşleştir**'e dokunun.
+### First use
 
-Ekranın durumu TV'ye göre değişir:
+1. Make sure the phone/computer is on the **same Wi-Fi network** as the TV.
+2. Tap the **Bağlan** (Connect) button in the middle of the screen. The app finds the TV on the network and pairs with it; accept the permission prompt on the TV within 30 seconds. Permission is granted once and is not asked again on later launches.
+3. If the TV is not found, open **⚙ Ayarlar** (Settings) in the top right and tap **Ağda bul** (Find on network), or type the IP address and tap **Eşleştir** (Pair).
 
-- **Bağlı değil**: tüm kumanda soluk görünür, ortada **Bağlan** düğmesi vardır.
-- **TV kapalı**: yalnızca güç tuşu kullanılabilir ve kırmızı yanıp söner. Dokununca TV açılır (Wake-on-LAN). Bunun için TV'de *Ayarlar → Genel → Ağ → Uzman Ayarları → Mobil ile Aç* açık olmalı. Kablosuz bağlı TV'ler uzun süre kapalı kaldıktan sonra uyanmayabilir.
-- **Bağlı**: tüm tuşlar çalışır.
+The screen changes with the TV's state:
 
-Ayarlar her durumda açılabilir.
+- **Not connected**: the whole remote is dimmed and a **Bağlan** (Connect) button is shown in the middle.
+- **TV off**: only the power button is usable and it blinks red. Tapping it turns the TV on (Wake-on-LAN). This needs *Settings → General → Network → Expert Settings → Power On with Mobile* enabled on the TV. TVs on Wi-Fi may not wake after being off for a long time.
+- **Connected**: all buttons work.
 
-### Tuşları düzenleme
+Settings can be opened in any state.
 
-**⚙ Ayarlar** ekranında kumandanın küçük bir önizlemesi vardır. **Düzenle**'ye dokununca **Kumanda düzeni** açılır:
+### Editing the buttons
 
-- Kumanda gerçekte nasıl görünüyorsa öyle çizilir. Bir tuşa **dokunarak seçin**, **sürükleyerek** istediğiniz yere taşıyın.
-- Seçili tuş için alttaki düğmeler: **Önce / Sonra** (bir adım kaydırır), **Alt satır** (bu tuştan sonra yeni satıra geçer), **Düzenle**, **Kopyala**, **Sil**.
-- **+ Ekle** seçili tuşun hemen arkasına yeni bir tuş ekler.
+The **⚙ Ayarlar** (Settings) screen shows a small preview of the remote. Tapping **Düzenle** (Edit) opens the **Kumanda düzeni** (Remote layout) screen:
 
-**Tuşu düzenle** ekranında üstte tuşun canlı önizlemesi vardır; her değişiklik anında görünür:
+- The remote is drawn exactly as it looks. **Tap** a button to select it and **drag** it wherever you want.
+- Buttons for the selected key: **Önce / Sonra** (move one step back/forward), **Alt satır** (start a new row after this key), **Düzenle** (Edit), **Kopyala** (Copy), **Sil** (Delete).
+- **+ Ekle** (Add) inserts a new key right after the selected one.
 
-- **Ne yapsın?**: *Tuş*, *Uygulama*, *Güç* veya *Yön + OK*. Tuş ya da uygulama, aranabilir bir listeden seçilir. Listede olmayan bir Samsung tuş kodu (`KEY_SLEEP` gibi) ya da uygulama ID'si de elle yazılabilir. Uygulamalar için **TV'deki uygulamaları getir** de kullanılabilir.
-- **Görünüm**: ad; *Simge*, *Simge + ad* (geniş) ya da *Sadece ad*; simge tablosundan bir simge (Netflix ve YouTube logoları dahil); yuvarlak, yumuşak kare ya da kare şekil.
-- **Boyut**: kaydırıcıyla serbestçe (36–120). Yön tuşlarının boyutu da değiştirilebilir.
-- **Renk**: hazır renklerden biri ya da `#FF8800` gibi herhangi bir renk. Açık renklerde yazı ve simge otomatik olarak koyu çizilir.
+The **Tuşu düzenle** (Edit key) screen shows a live preview of the key at the top; every change appears immediately:
 
-**Varsayılana dön** düzeni sıfırlar.
+- **Action**: *Key*, *App*, *Power* or *D-pad + OK*. Keys and apps are picked from a searchable list. A Samsung key code that is not in the list (such as `KEY_SLEEP`) or an app ID can also be typed in. For apps, you can also fetch the apps installed on the TV.
+- **Appearance**: name; *Icon*, *Icon + name* (wide) or *Name only*; an icon from the icon table (including Netflix and YouTube logos); round, rounded-square or square shape.
+- **Size**: freely with a slider (36–120). The size of the arrow keys can be changed too.
+- **Color**: one of the preset colors or any color like `#FF8800`. On light colors, text and icons are drawn dark automatically.
 
-Tuşlar sığdıkları kadar yan yana dizilir ve ekrana sığacak şekilde ölçeklenir. Düzen `remote_layout.json` dosyasında saklanır.
+**Reset to default** resets the layout.
 
-**HDMI tuşu** bir sonraki HDMI girişine geçer. 2019 ve sonrası birçok Samsung TV, belirli bir girişe doğrudan geçme komutlarını (`KEY_HDMI1` vb.) yok sayar. Bu yüzden varsayılan düzende yalnızca HDMI tuşu vardır.
+Keys are laid out side by side as far as they fit and are scaled to fit the screen. The layout is stored in `remote_layout.json`.
 
-Simgeler Google'ın [Material Symbols](https://fonts.google.com/icons) setinden alınmıştır (Apache-2.0). Yeniden üretmek için `tools/make_icons.py` dosyasına bakın.
+The **HDMI key** switches to the next HDMI input. Many 2019+ Samsung TVs ignore commands that jump straight to a specific input (`KEY_HDMI1`, etc.), so the default layout has only the HDMI key.
 
-### Android ana ekran widget'ı
+Icons come from Google's [Material Symbols](https://fonts.google.com/icons) set (Apache-2.0). See `tools/make_icons.py` to regenerate them.
 
-Ana ekranda boş bir yere uzun basın → **Widget'lar** → **sTV-remote**:
+### Android home screen widget
 
-- **1x1**: tek tuş (ör. yalnızca Netflix ya da güç).
-- **2x2**: dört tuş.
+Long-press an empty spot on the home screen → **Widgets** → **sTV-remote**:
 
-Widget eklenirken kumandadaki tuşlardan hangilerinin görüneceğini seçersiniz. Her widget kendi seçimini saklar, bu yüzden farklı tuşlu birden fazla 1x1 widget ekleyebilirsiniz. Seçimi değiştirmek için widget'a uzun basıp **Yeniden yapılandır**'ı seçin (Android 12+). Widget, uygulamanın eşleşmesini ve ayarlarını kullanır: önce uygulamada bir kez **Bağlan**'a dokunun.
+- **1x1**: a single key (e.g. just Netflix or power).
+- **2x2**: four keys.
 
-Widget'taki **güç** tuşuna art arda hızlıca dokunarak tam uygulamayı açabilirsiniz. Kaç dokunuş gerektiğini widget'ı eklerken (ya da **Yeniden yapılandır**'da) seçersiniz: 2, 3 (varsayılan), 4, 5 veya **Kapalı**. Bu özellik açıkken güç tuşu, yeni bir dokunuş gelir mi diye yarım saniye bekler; daha az dokunuş TV'yi bir kez açar ya da kapatır. **Kapalı** seçilirse güç tuşu beklemeden çalışır.
+When adding the widget, you choose which keys from the remote it shows. Each widget keeps its own selection, so you can add several 1x1 widgets with different keys. To change the selection, long-press the widget and choose **Reconfigure** (Android 12+). The widget uses the app's pairing and settings: tap **Bağlan** (Connect) in the app once first.
 
-Widget'ın Java kodu `android/` klasöründedir. Briefcase bunu `pyproject.toml` üzerinden Android projesine ekler.
+You can open the full app by tapping the widget's **power** key several times quickly. You choose how many taps it takes when adding the widget (or in **Reconfigure**): 2, 3 (default), 4, 5 or **Off**. While this is on, the power key waits half a second for another tap; fewer taps turn the TV on or off once. With **Off**, the power key works without waiting.
 
-Komut satırındaki kısayollar ayrı bir listedir (uygulama ilk açılışta bunları tuş olarak ekler):
+The widget's Java code is in the `android/` folder. Briefcase adds it to the Android project through `pyproject.toml`.
+
+Command-line shortcuts are a separate list (the app adds them as keys on first launch):
 
 ```bash
 tv shortcut list
 tv shortcut add Xbox --input hdmi2
 tv shortcut add Nintendo --input hdmi3
-tv shortcut add Rehber --key GUIDE
+tv shortcut add Guide --key GUIDE
 tv shortcut remove Netflix
 tv shortcut move Xbox up
 tv shortcut run Xbox
 tv shortcut reset
 ```
 
-Windows uygulaması `tv` komutuyla aynı ayar/token dosyalarını kullanır; CLI'de eşleştiyseniz tekrar eşleşmeniz gerekmez. Android uygulaması ayarlarını kendi özel klasöründe tutar.
+The Windows app uses the same settings/token files as the `tv` command; if you paired in the CLI, you don't need to pair again. The Android app keeps its settings in its own private folder.
 
-### Kaynaktan çalıştırma ve derleme
+### Running and building from source
 
-Arayüz [Toga](https://toga.readthedocs.io/) ile yazıldı ([stv_remote/app.py](stv_remote/app.py)); paketleme [Briefcase](https://briefcase.beeware.org/) ile yapılır. Derleme için Python 3.11+ gerekir.
+The interface is written with [Toga](https://toga.readthedocs.io/) ([stv_remote/app.py](stv_remote/app.py)); packaging is done with [Briefcase](https://briefcase.beeware.org/). Building requires Python 3.11+.
 
 ```bash
 pip install -e ".[gui,dev]"
-python -m stv_remote                     # arayüzü kaynaktan çalıştır (veya: briefcase dev)
+python -m stv_remote                     # run the UI from source (or: briefcase dev)
 
 briefcase create windows
 briefcase build windows                  # build\stv_remote\windows\app\src\sTV-remote.exe
-briefcase package windows -p zip --adhoc-sign   # dist\ altına zip
-briefcase package windows --adhoc-sign          # dist\ altına .msi kurulum dosyası
+briefcase package windows -p zip --adhoc-sign   # zip under dist\
+briefcase package windows --adhoc-sign          # .msi installer under dist\
 
-briefcase create android                 # ilk seferde JDK 17 + Android SDK indirir (~1-2 GB)
+briefcase create android                 # downloads JDK 17 + Android SDK the first time (~1-2 GB)
 briefcase build android
-briefcase package android -p debug-apk   # dist\ altına .apk
+briefcase package android -p debug-apk   # .apk under dist\
 ```
 
-Android derlemesi `Illegal character [?] in path ... \bin\py` hatasıyla durursa PATH'teki başka bir programın `py` aracı (ör. Jan) Chaquopy'yi şaşırtıyor demektir. Komutu Git Bash'ten çalıştırın veya o klasörü PATH'ten çıkarın.
+If the Android build stops with `Illegal character [?] in path ... \bin\py`, another program's `py` tool on the PATH (e.g. Jan) is confusing Chaquopy. Run the command from Git Bash or remove that folder from the PATH.
 
-Telefon USB ile bağlı ve USB hata ayıklama açıksa `briefcase run android` uygulamayı doğrudan yükleyip çalıştırır.
+If the phone is connected over USB with USB debugging on, `briefcase run android` installs and runs the app directly.
 
-## Gereksinimler
+## Requirements
 
-- Python 3.10+ (CLI ve kütüphane); uygulamayı derlemek için 3.11+
-- 2016 ve sonrası Samsung Tizen TV (K/M/N/R/T/A/B/C/S serisi vb.). 2017+ modeller port 8002 (SSL + token) kullanır, 2016 modelleri port 8001 kullanır. `tv pair` bunu TV'nin bildirdiği `TokenAuthSupport` değerine göre kendisi seçer.
-- Bilgisayar ve TV **aynı alt ağda** olmalı. TV, farklı VLAN veya alt ağdan gelen WebSocket bağlantılarını kabul etmez.
+- Python 3.10+ (CLI and library); 3.11+ to build the app
+- A 2016 or newer Samsung Tizen TV (K/M/N/R/T/A/B/C/S series, etc.). 2017+ models use port 8002 (SSL + token), 2016 models use port 8001. `tv pair` picks this itself based on the `TokenAuthSupport` value the TV reports.
+- The computer and the TV must be on the **same subnet**. The TV does not accept WebSocket connections from a different VLAN or subnet.
 
-## Kurulum
+## Installation
 
 ```bash
 git clone https://github.com/Yakuzet/sTV-remote.git
@@ -126,93 +128,93 @@ source .venv/bin/activate
 # Windows (PowerShell):
 .venv\Scripts\Activate.ps1
 
-pip install -e .            # yalnızca gerekli bağımlılık (samsungtvws)
+pip install -e .            # required dependency only (samsungtvws)
 pip install -e ".[dev]"     # + pytest
-pip install -e ".[full]"    # + samsungtvws[async,encrypted] (async istemci, 2014-15 şifreli API)
+pip install -e ".[full]"    # + samsungtvws[async,encrypted] (async client, 2014-15 encrypted API)
 ```
 
-Kurulumdan sonra `tv` komutu kullanılabilir. `python -m samsung_tv_controller ...` de aynı işi yapar.
+After installation the `tv` command is available. `python -m samsung_tv_controller ...` does the same.
 
-> Paketin kendi kodu `async` ve `encrypted` eklentilerini kullanmıyor. Bağımlılıkları az tutmak için bunlar `full` eklentisine alındı. Bu eklentiler `aiohttp`, `websockets` ve `cryptography` paketlerini çeker.
+> The package's own code does not use the `async` and `encrypted` extras. To keep dependencies few, they were moved into the `full` extra. These extras pull in `aiohttp`, `websockets` and `cryptography`.
 
-## TV ayarları
+## TV settings
 
-Menü adları modele ve yıla göre biraz değişebilir.
+Menu names can vary slightly by model and year.
 
-1. **TV'yi ve bilgisayarı aynı ağa bağlayın.** Router'da "AP/Client isolation" veya "misafir ağı" açıksa bağlantı çalışmaz.
-2. **Bağlantı izni:** *Ayarlar → Genel → Harici Aygıt Yöneticisi → Aygıt Bağlantı Yöneticisi* (*Settings → General → External Device Manager → Device Connection Manager*)
-   - **Erişim Bildirimi (Access Notification):** "Yalnızca ilk sefer" (*First Time Only*) seçin. "Her zaman sor" seçiliyse TV her bağlantıda izin ister.
-   - **Aygıt Listesi (Device List):** Eşleşmeden sonra `SamsungTVController` burada görünür. "Reddet" seçilmişse buradan silin veya izin verin.
-3. **Wake-on-LAN için** (opsiyonel): *Ayarlar → Genel → Ağ → Uzman Ayarları* altında
-   - **Mobil ile Aç / Power On with Mobile** (bazı modellerde *IP Remote* veya *Wake-on-LAN*) → **Açık**.
-   - WoL, Wi-Fi'da modele göre çalışmayabilir. Kablolu (Ethernet) bağlantıda daha güvenilirdir. Wi-Fi'da TV'nin `wifiMac` adresi kullanılır.
-4. TV'ye router'dan **sabit IP (DHCP rezervasyonu)** vermeniz önerilir.
+1. **Connect the TV and the computer to the same network.** If "AP/Client isolation" or a "guest network" is enabled on the router, the connection will not work.
+2. **Connection permission:** *Settings → General → External Device Manager → Device Connection Manager*
+   - **Access Notification:** choose *First Time Only*. With "Always ask", the TV asks for permission on every connection.
+   - **Device List:** after pairing, `SamsungTVController` appears here. If it was set to "Deny", delete it here or allow it.
+3. **For Wake-on-LAN** (optional): under *Settings → General → Network → Expert Settings*
+   - **Power On with Mobile** (on some models *IP Remote* or *Wake-on-LAN*) → **On**.
+   - Depending on the model, WoL may not work over Wi-Fi. It is more reliable over a wired (Ethernet) connection. Over Wi-Fi, the TV's `wifiMac` address is used.
+4. Giving the TV a **static IP (DHCP reservation)** on the router is recommended.
 
-## Kullanım
+## Usage
 
 ```bash
-tv discover                  # TV'leri bul, birini varsayılan olarak kaydet
-tv pair                      # TV ekranındaki izni 30 sn içinde onaylayın
-tv info                      # model, MAC, güç durumu (eşleşme gerekmez)
-tv status                    # on/off yazar; çıkış kodu 0 = açık, 3 = kapalı
+tv discover                  # find TVs, save one as the default
+tv pair                      # accept the prompt on the TV within 30 s
+tv info                      # model, MAC, power state (no pairing needed)
+tv status                    # prints on/off; exit code 0 = on, 3 = off
 
-tv key VOLUP                 # tek tuş
-tv key VOLUP -n 5            # 5 kez
-tv key up up right enter     # sırayla birden fazla tuş
-tv key POWER --hold 3        # tuşu basılı tut (Frame TV'de tam kapatma)
+tv key VOLUP                 # single key
+tv key VOLUP -n 5            # 5 times
+tv key up up right enter     # several keys in sequence
+tv key POWER --hold 3        # hold the key (full power-off on Frame TVs)
 tv vol up 3
 tv vol mute
 tv ch up
 tv ch 105
 tv source hdmi1              # tv, hdmi, hdmi1..hdmi4, menu
 tv app netflix               # netflix, youtube, prime, disney, spotify, appletv, plex, browser
-tv app 3201907018807         # veya doğrudan app ID
-tv app youtube --rest        # WebSocket yerine REST ile başlat
-tv apps                      # yüklü uygulamalar (her modelde desteklenmez)
+tv app 3201907018807         # or an app ID directly
+tv app youtube --rest        # launch over REST instead of WebSocket
+tv apps                      # installed apps (not supported on every model)
 tv browser https://example.com
 
-tv power                     # aç/kapa (KEY_POWER)
+tv power                     # toggle (KEY_POWER)
 tv power off
-tv power on --wait 30        # açık değilse WoL gönderir, 30 sn açılmasını bekler
-tv wake                      # yalnızca WoL paketi gönder
+tv power on --wait 30        # sends WoL if not on, waits 30 s for it to turn on
+tv wake                      # only send the WoL packet
 
 tv config show
 tv config set mac AA:BB:CC:DD:EE:FF
 tv config set wol_broadcast 192.168.1.255
 tv config set port 8001
-tv unpair                    # kayıtlı token'ı sil
+tv unpair                    # delete the saved token
 ```
 
-Genel seçenekler: `--host IP` (kayıtlı TV yerine), `--port 8001|8002`, `--timeout SN`, `-v` (debug log).
+Global options: `--host IP` (instead of the saved TV), `--port 8001|8002`, `--timeout SEC`, `-v` (debug log).
 
-Tuş isimleri büyük/küçük harf duyarsızdır. `VOLUP`, `volup` ve `KEY_VOLUP` aynı tuştur. Tanınmayan isimler `KEY_` ön ekiyle olduğu gibi gönderilir (ör. `tv key AMBIENT` → `KEY_AMBIENT`). Kısa adların listesi [keys.py](samsung_tv_controller/keys.py) dosyasındadır.
+Key names are case-insensitive. `VOLUP`, `volup` and `KEY_VOLUP` are the same key. Unknown names are sent as-is with a `KEY_` prefix (e.g. `tv key AMBIENT` → `KEY_AMBIENT`). The list of short names is in [keys.py](samsung_tv_controller/keys.py).
 
-**Çıkış kodları:** `0` başarılı, `1` genel hata/yapılandırma, `2` geçersiz kullanım, `3` TV'ye ulaşılamadı/zaman aşımı, `4` eşleşme reddedildi.
+**Exit codes:** `0` success, `1` general error/configuration, `2` invalid usage, `3` TV unreachable/timeout, `4` pairing refused.
 
-### Dosyalar
+### Files
 
-| Dosya | İçerik |
+| File | Contents |
 |---|---|
-| `~/.config/samsung-tv-controller/config.json` | host, port, MAC, istemci adı, timeout |
-| `~/.config/samsung-tv-controller/token.json` | TV başına token, izin `600` (klasör `700`) |
+| `~/.config/samsung-tv-controller/config.json` | host, port, MAC, client name, timeout |
+| `~/.config/samsung-tv-controller/token.json` | token per TV, mode `600` (folder `700`) |
 
-`SAMSUNG_TV_CONFIG_DIR` ortam değişkeniyle klasörü değiştirebilirsiniz. Windows'ta yol `C:\Users\<kullanıcı>\.config\samsung-tv-controller\` olur. Windows `chmod 600` uygulamaz, dosya yalnızca kullanıcı profilinizin izinleriyle korunur.
+You can change the folder with the `SAMSUNG_TV_CONFIG_DIR` environment variable. On Windows the path is `C:\Users\<user>\.config\samsung-tv-controller\`. Windows does not apply `chmod 600`; the file is protected only by your user profile's permissions.
 
-Token hiçbir zaman ekrana veya loga yazılmaz. `samsungtvws` token'ı INFO/DEBUG seviyesinde logladığı için CLI bu kütüphanenin loglarını `-v` ile bile WARNING seviyesinde tutar. Token dosyaları `.gitignore` içindedir.
+The token is never printed to the screen or the log. Because `samsungtvws` logs the token at INFO/DEBUG level, the CLI keeps that library's logs at WARNING even with `-v`. Token files are in `.gitignore`.
 
-## Kütüphane olarak kullanım
+## Using it as a library
 
 ```python
 from samsung_tv_controller import TVController, TVError, TVUnreachableError
 
-# config.json + token.json'dan oku
+# read from config.json + token.json
 with TVController.from_config() as tv:
     tv.volume_up(3)
     tv.source("hdmi2")
     tv.launch_app("youtube")
     print(tv.info().model)
 
-# veya açıkça
+# or explicitly
 from samsung_tv_controller import TokenStore
 tv = TVController("192.168.1.50", port=8002, mac="aa:bb:cc:dd:ee:ff",
                   token_store=TokenStore(), timeout=5)
@@ -220,82 +222,82 @@ try:
     tv.power_on(wait=30)
     tv.send_key("KEY_HOME")
 except TVUnreachableError:
-    print("TV kapalı ya da ağda değil")
+    print("The TV is off or not on the network")
 except TVError as exc:
-    print(f"Hata: {exc}")
+    print(f"Error: {exc}")
 finally:
     tv.close()
 ```
 
-Bağlantı ilk komutta açılır ve `close()` çağrılana (veya `with` bloğu bitene) kadar açık kalır. Bağlantı koparsa bir sonraki komut bir kez yeniden bağlanmayı dener.
+The connection opens on the first command and stays open until `close()` is called (or the `with` block ends). If the connection drops, the next command tries to reconnect once.
 
-Hata sınıfları (hepsi `TVError` alt sınıfıdır):
+Error classes (all subclasses of `TVError`):
 
-| Sınıf | Ne zaman |
+| Class | When |
 |---|---|
-| `TVConfigError` | host/MAC yok, config dosyası bozuk |
-| `TVUnreachableError` | TV kapalı, IP yanlış, bağlantı reddedildi |
-| `TVTimeoutError` | (`TVUnreachableError` alt sınıfı) zaman aşımı |
-| `TVConnectionLostError` | açık bağlantı koptu (yeniden denemeden sonra) |
-| `TVPairingError` | izin reddedildi / onaylanmadı / token geçersiz |
-| `TVCommandError` | TV beklenmeyen cevap verdi, komut desteklenmiyor |
+| `TVConfigError` | no host/MAC, config file is corrupt |
+| `TVUnreachableError` | TV is off, wrong IP, connection refused |
+| `TVTimeoutError` | (subclass of `TVUnreachableError`) timeout |
+| `TVConnectionLostError` | an open connection dropped (after retrying) |
+| `TVPairingError` | permission denied / not accepted / invalid token |
+| `TVCommandError` | the TV gave an unexpected response, command not supported |
 
-## Testler
+## Tests
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
-Birim testler ağa bağlanmaz: `samsungtvws`, soketler ve HTTP mock'lanır. Testler gerçek config klasörüne dokunmaz.
+Unit tests do not touch the network: `samsungtvws`, sockets and HTTP are mocked. Tests do not touch the real config folder.
 
-## Gerçek TV ile test adımları
+## Testing with a real TV
 
-Aşağıdaki adımları sırayla uygulayın. Her adımda beklenen sonuç yazılı.
+Follow these steps in order. The expected result is given for each step.
 
-1. **Keşif:** TV açıkken `tv discover` çalıştırın.
-   Beklenen: TV'nin IP, model ve MAC bilgisi listelenir. `1` yazıp varsayılan olarak kaydedin.
-   Liste boşsa TV'nin IP'sini (*Ayarlar → Genel → Ağ → Ağ Durumu*) elle girin.
-2. **Bilgi:** `tv info`
-   Beklenen: `Model`, `MAC`, `Power on` ve `Token auth True` (2017+ modellerde) görünür.
-3. **Eşleşme:** `tv pair`
-   Beklenen: TV ekranında izin penceresi çıkar. "İzin ver" dedikten sonra terminalde `Paired. Token saved to ...` yazar.
-   Kontrol: `token.json` oluştu mu? Linux/macOS'ta `ls -l ~/.config/samsung-tv-controller/` komutu `-rw-------` göstermeli.
-4. **Token tekrar kullanımı:** `tv key HOME`
-   Beklenen: Ana ekran açılır ve TV **tekrar izin sormaz**.
-5. **Tuşlar:** `tv vol up 2`, `tv vol mute`, `tv key up down left right enter back`, `tv key menu`
-6. **Kanal/Kaynak:** `tv ch up`, `tv ch 5` (anten/kablo bağlıysa), `tv source hdmi1`, `tv source menu`
-7. **Uygulamalar:** `tv app youtube`, `tv app netflix`, `tv apps`
-   `tv apps` bazı modellerde boş dönebilir veya hata verebilir. Bu normaldir, uygulama ID'leri için bkz. sorun giderme.
-8. **Kapatma:** `tv power off` (birkaç saniye sonra) → `tv status` `off` yazmalı ve çıkış kodu 3 olmalı.
-9. **Wake-on-LAN:** TV kapalıyken `tv power on --wait 30`
-   Beklenen: TV açılır ve komut `Turning on...` yazar. Açılmazsa bkz. sorun giderme.
-10. **Hata mesajları:**
-    - TV'nin fişi çekiliyken `tv key HOME` → `Error: ... Is the TV on ...` mesajı, çıkış kodu 3.
-    - Yanlış IP: `tv --host 192.168.1.250 info` → ulaşılamadı mesajı, çıkış kodu 3.
-    - TV'de *Aygıt Listesi*'nden cihazı "Reddet" yapıp `tv key HOME` → `Pairing error`, çıkış kodu 4.
-    - Bağlantı kopması (Python'dan): bir `TVController` açın, bir tuş gönderin, TV'nin Wi-Fi'ını kapatıp açın, tekrar tuş gönderin. Beklenen: sessizce yeniden bağlanır.
+1. **Discovery:** run `tv discover` while the TV is on.
+   Expected: the TV's IP, model and MAC are listed. Type `1` to save it as the default.
+   If the list is empty, enter the TV's IP (*Settings → General → Network → Network Status*) manually.
+2. **Info:** `tv info`
+   Expected: `Model`, `MAC`, `Power on` and `Token auth True` (on 2017+ models) are shown.
+3. **Pairing:** `tv pair`
+   Expected: a permission window appears on the TV. After choosing "Allow", the terminal prints `Paired. Token saved to ...`.
+   Check: was `token.json` created? On Linux/macOS, `ls -l ~/.config/samsung-tv-controller/` should show `-rw-------`.
+4. **Token reuse:** `tv key HOME`
+   Expected: the home screen opens and the TV **does not ask for permission again**.
+5. **Keys:** `tv vol up 2`, `tv vol mute`, `tv key up down left right enter back`, `tv key menu`
+6. **Channel/Source:** `tv ch up`, `tv ch 5` (if an antenna/cable is connected), `tv source hdmi1`, `tv source menu`
+7. **Apps:** `tv app youtube`, `tv app netflix`, `tv apps`
+   `tv apps` may return empty or fail on some models. This is normal; see troubleshooting for app IDs.
+8. **Power off:** `tv power off` (after a few seconds) → `tv status` should print `off` with exit code 3.
+9. **Wake-on-LAN:** with the TV off, `tv power on --wait 30`
+   Expected: the TV turns on and the command prints `Turning on...`. If it does not turn on, see troubleshooting.
+10. **Error messages:**
+    - With the TV unplugged, `tv key HOME` → `Error: ... Is the TV on ...`, exit code 3.
+    - Wrong IP: `tv --host 192.168.1.250 info` → unreachable message, exit code 3.
+    - Set the device to "Deny" in the TV's *Device List*, then `tv key HOME` → `Pairing error`, exit code 4.
+    - Dropped connection (from Python): open a `TVController`, send a key, turn the TV's Wi-Fi off and on, send a key again. Expected: it reconnects silently.
 
-Çıkış kodunu PowerShell'de `$LASTEXITCODE`, bash'te `echo $?` ile görebilirsiniz.
+You can see the exit code with `$LASTEXITCODE` in PowerShell and `echo $?` in bash.
 
-Sonuçları (TV modeli, yılı, hangi adımın çalışıp çalışmadığı) issue olarak paylaşırsanız uyumluluk listesine eklenir.
+If you share your results (TV model, year, which steps worked) as an issue, they will be added to the compatibility list.
 
-## Sorun giderme
+## Troubleshooting
 
-| Belirti | Çözüm |
+| Symptom | Fix |
 |---|---|
-| `tv discover` hiçbir şey bulmuyor | Aynı alt ağda olduğunuzu kontrol edin. Güvenlik duvarı UDP 1900'ü (SSDP) engelliyor olabilir, Windows'ta ilk çalıştırmada Python'a "Özel ağ" izni verin. IP'yi elle girin veya `--host` kullanın. |
-| `Timed out` / `unreachable` | TV kapalı veya derin standby'da. `tv info` ile REST'e ulaşılıyor mu bakın. VPN açıksa kapatın. |
-| Her komutta TV izin soruyor | *Erişim Bildirimi*'ni "Yalnızca ilk sefer" yapın. Token kaydedildi mi kontrol edin (`tv config path`). |
-| `Pairing error ... refused` | TV'de *Aygıt Listesi*'nden `SamsungTVController`'ı silin veya "İzin ver" yapın, sonra `tv unpair && tv pair`. |
-| `prompt ... not answered in time` | `tv pair --wait 60` ile daha uzun bekleyin. |
-| 2016 ve öncesi model bağlanmıyor | `tv config set port 8001`. 2014-2015 (H/J serisi) modeller şifreli API kullanır, bu proje onları henüz desteklemiyor. |
-| `tv app netflix` açılmıyor | Uygulama ID'leri bölgeye/yıla göre değişir. `tv apps` ile ID'yi bulun ve `tv app <ID>` kullanın. `--rest` seçeneğini deneyin. |
-| `tv apps` hata veriyor | Bazı modeller bu isteği desteklemez. |
-| Wake-on-LAN çalışmıyor | TV'de *Mobil ile Aç* ayarını açın. `tv config set wol_broadcast 192.168.1.255` ile alt ağ broadcast adresini deneyin. MAC'in doğru olduğunu `tv info` ile doğrulayın. TV tamamen kapalıysa (uzun süre standby, fiş çekilmiş) WoL çalışmaz. |
-| Frame TV `power off` ile Art Mode'a geçiyor | `tv key POWER --hold 3` kullanın. |
-| Ayrıntı görmek | `tv -v ...` ile debug log alın. |
+| `tv discover` finds nothing | Check that you are on the same subnet. A firewall may be blocking UDP 1900 (SSDP); on Windows, allow Python on "Private networks" on first run. Enter the IP manually or use `--host`. |
+| `Timed out` / `unreachable` | The TV is off or in deep standby. Check whether REST is reachable with `tv info`. Turn off any VPN. |
+| The TV asks for permission on every command | Set *Access Notification* to "First Time Only". Check that the token was saved (`tv config path`). |
+| `Pairing error ... refused` | Delete `SamsungTVController` from the TV's *Device List* or set it to "Allow", then `tv unpair && tv pair`. |
+| `prompt ... not answered in time` | Wait longer with `tv pair --wait 60`. |
+| A 2016 or older model does not connect | `tv config set port 8001`. 2014-2015 (H/J series) models use an encrypted API that this project does not support yet. |
+| `tv app netflix` does not open | App IDs vary by region/year. Find the ID with `tv apps` and use `tv app <ID>`. Try the `--rest` option. |
+| `tv apps` fails | Some models do not support this request. |
+| Wake-on-LAN does not work | Turn on *Power On with Mobile* on the TV. Try the subnet broadcast address with `tv config set wol_broadcast 192.168.1.255`. Verify the MAC with `tv info`. WoL does not work if the TV is fully off (long standby, unplugged). |
+| A Frame TV goes to Art Mode with `power off` | Use `tv key POWER --hold 3`. |
+| Seeing details | Get a debug log with `tv -v ...`. |
 
-## Lisans
+## License
 
-MIT, bkz. [LICENSE](LICENSE). Bağımlılık olan `samsungtvws` LGPL-3.0 lisanslıdır. Bu proje onu değiştirmeden, ayrı bir paket olarak kullanır.
+MIT, see [LICENSE](LICENSE). The `samsungtvws` dependency is licensed under LGPL-3.0. This project uses it unmodified, as a separate package.
